@@ -15,7 +15,6 @@ import com.reimbursement.model.ClaimFactory;
 import com.reimbursement.model.ClaimStatus;
 import com.reimbursement.model.Employee;
 import com.reimbursement.model.ProofDocument;
-import com.reimbursement.model.ProofKind;
 
 public class ClaimService {
 
@@ -61,7 +60,7 @@ public class ClaimService {
         claim.validate();
         checkReceiptNotUsed(claim);
         proofService.checkUploads(uploads);
-        List<ProofDocument> existing = proofService.findFor(claim);
+        List<ProofDocument> existing = proofService.findOwnFor(claim);
         if (existing.size() + uploads.size() > ProofService.MAX_FILES) {
             throw new ReimbursementException("A claim can have at most " + ProofService.MAX_FILES + " documents");
         }
@@ -84,12 +83,12 @@ public class ClaimService {
             return;
         }
         for (ProofDocument doc : existing) {
-            if (doc.getKind() != ProofKind.APPROVAL_LETTER) {
+            if (doc.getKind().countsAsReceipt()) {
                 return;
             }
         }
         for (ProofUpload upload : uploads) {
-            if (upload.getKind() != ProofKind.APPROVAL_LETTER) {
+            if (upload.getKind().countsAsReceipt()) {
                 return;
             }
         }

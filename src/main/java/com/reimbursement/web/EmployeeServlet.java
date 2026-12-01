@@ -53,7 +53,7 @@ public class EmployeeServlet extends HttpServlet {
                 form = ClaimForm.from(claim);
                 request.setAttribute("editingType", claim.getType());
                 request.setAttribute("rejectReason", claim.getRejectReason());
-                request.setAttribute("attached", proofService.findFor(claim));
+                request.setAttribute("attached", proofService.findOwnFor(claim));
             } catch (ReimbursementException e) {
                 request.setAttribute("error", Messages.describe(e));
             }
@@ -72,7 +72,7 @@ public class EmployeeServlet extends HttpServlet {
                 Claim claim = claimService.findOwnClaim(form.toClaimId(), user);
                 request.setAttribute("editingType", claim.getType());
                 request.setAttribute("rejectReason", claim.getRejectReason());
-                request.setAttribute("attached", proofService.findFor(claim));
+                request.setAttribute("attached", proofService.findOwnFor(claim));
                 String receipt = claim.getReceiptNo();
                 form.copyInto(claim);
                 if (request.getParameter("receiptNo") == null) {
@@ -107,7 +107,7 @@ public class EmployeeServlet extends HttpServlet {
             try (InputStream in = part.getInputStream()) {
                 bytes = in.readAllBytes();
             }
-            ProofKind kind = ProofKind.parse(request.getParameter("kind" + i));
+            ProofKind kind = ProofKind.parseForEmployee(request.getParameter("kind" + i));
             uploads.add(new ProofUpload(kind, part.getSubmittedFileName(), part.getContentType(), bytes));
         }
         return uploads;

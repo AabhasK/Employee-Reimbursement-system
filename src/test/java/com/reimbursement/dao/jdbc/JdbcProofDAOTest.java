@@ -83,6 +83,12 @@ class JdbcProofDAOTest {
         assertTrue(proofs.findById(0).isEmpty());
     }
 
+    @Test
+    void paymentReceiptKeepsItsKind() throws Exception {
+        ProofDocument receipt = save(ProofKind.PAYMENT_RECEIPT, "transfer.pdf");
+        assertEquals(ProofKind.PAYMENT_RECEIPT, proofs.findById(receipt.getId()).orElseThrow().getKind());
+    }
+
     private ProofDocument save(ProofKind kind, String name) throws Exception {
         byte[] bytes = "%PDF-1.4 test document".getBytes(StandardCharsets.US_ASCII);
         String storedName = new ProofStore(folder.toFile()).save(bytes, "application/pdf");

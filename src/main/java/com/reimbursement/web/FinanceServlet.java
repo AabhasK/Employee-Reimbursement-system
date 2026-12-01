@@ -6,10 +6,12 @@ import com.reimbursement.exception.ReimbursementException;
 import com.reimbursement.model.Claim;
 import com.reimbursement.model.Employee;
 
+import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServletRequest;
 
 @WebServlet("/finance")
+@MultipartConfig(maxFileSize = 10 * 1024 * 1024, maxRequestSize = 25 * 1024 * 1024)
 public class FinanceServlet extends ApprovalServlet {
 
     @Override

@@ -83,8 +83,9 @@
                     <tr th:each="claim : ${ready}">
                         <th:block th:replace="~{fragments/claims :: cells(${claim}, ${readyProofs != null ? readyProofs.get(claim.id) : null})}"></th:block>
                         <td>
-                            <form method="post" th:action="@{/finance}" class="decision">
+                            <form method="post" th:action="@{/finance}" class="decision" enctype="multipart/form-data">
                                 <input type="hidden" name="claimId" th:value="${claim.id}">
+                                <label th:replace="~{fragments/claims :: attach('Attach payment receipt')}"></label>
                                 <button type="submit" name="action" value="reimburse" class="button small">
                                     <svg class="icon"><use href="#i-wallet"/></svg>Mark as paid</button>
                             </form>

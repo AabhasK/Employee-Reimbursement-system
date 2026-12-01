@@ -18,6 +18,7 @@ import com.reimbursement.model.AuditEntry;
 import com.reimbursement.model.Claim;
 import com.reimbursement.model.ClaimStatus;
 import com.reimbursement.model.Employee;
+import com.reimbursement.model.ProofDocument;
 import com.reimbursement.model.Role;
 
 public class ApprovalService implements Approvable {
@@ -52,7 +53,7 @@ public class ApprovalService implements Approvable {
                 throw new InvalidClaimStateException("Claim #" + claim.getId()
                         + " is already approved by you and is waiting for finance");
             }
-            if (!proofDAO.findByClaim(claim.getId()).isEmpty()) {
+            if (hasEmployeeFiles(claim)) {
                 if (!proofChecked) {
                     throw new ReimbursementException("Open the attached documents and tick Proof checked "
                             + "before approving claim #" + claim.getId());
@@ -197,6 +198,16 @@ public class ApprovalService implements Approvable {
         AuditEntry last = history.get(history.size() - 1);
         // A manager approval that still needs finance is logged as SUBMITTED to SUBMITTED
         return last.getFromStatus() == ClaimStatus.SUBMITTED && last.getToStatus() == ClaimStatus.SUBMITTED;
+    }
+
+    // A file the manager or finance attached is not something the manager has to check
+    private boolean hasEmployeeFiles(Claim claim) throws DataAccessException {
+        for (ProofDocument doc : proofDAO.findByClaim(claim.getId())) {
+            if (!doc.getKind().isFromReviewer()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void moveTo(Claim claim, Employee actor, ClaimStatus next, String note) throws ReimbursementException {

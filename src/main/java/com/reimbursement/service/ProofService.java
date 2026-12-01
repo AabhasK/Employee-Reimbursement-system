@@ -69,6 +69,17 @@ public class ProofService {
         return proofDAO.findByClaim(claim.getId());
     }
 
+    // The employee's files, without the ones the manager or finance attached
+    public List<ProofDocument> findOwnFor(Claim claim) throws DataAccessException {
+        List<ProofDocument> own = new ArrayList<>();
+        for (ProofDocument doc : proofDAO.findByClaim(claim.getId())) {
+            if (!doc.getKind().isFromReviewer()) {
+                own.add(doc);
+            }
+        }
+        return own;
+    }
+
     public Map<Integer, List<ProofDocument>> findFor(List<Claim> claims) throws DataAccessException {
         Map<Integer, List<ProofDocument>> proofs = new HashMap<>();
         for (Claim claim : claims) {

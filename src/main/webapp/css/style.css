@@ -988,7 +988,10 @@ td.claim-col {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    * {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
         transition: none !important;
     }
 }
@@ -1294,4 +1297,371 @@ td.claim-col {
 .tick input {
     width: auto;
     accent-color: var(--brand);
+}
+
+/* Optional file the manager or finance attaches. The real input is hidden behind the label */
+
+.attach {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 220px;
+    padding: 5px 9px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s, background-color 0.15s;
+}
+
+.attach span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.attach input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.attach .icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+}
+
+.attach:hover,
+.attach:focus-within {
+    border-color: var(--brand);
+    color: var(--brand);
+}
+
+.attach:focus-within {
+    outline: 2px solid var(--brand-soft);
+}
+
+.attach.has-file {
+    border-style: solid;
+    border-color: var(--brand);
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+}
+
+/* Documents the manager or finance attached, so they stand apart from the employee's */
+
+.doc-chip.MANAGER_DOCUMENT {
+    border-color: #c4d7f5;
+    background: var(--blue-soft);
+    color: var(--blue);
+}
+
+.doc-chip.FINANCE_DOCUMENT {
+    border-color: #d8cbf5;
+    background: var(--violet-soft);
+    color: var(--violet);
+}
+
+.doc-chip.PAYMENT_RECEIPT {
+    border-color: #b9e3cc;
+    background: var(--green-soft);
+    color: var(--green);
+}
+
+/* Motion. One entrance when a page opens, then movement only where something changes.
+   Everything here is switched off by the prefers-reduced-motion rule above. */
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(14px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes fill {
+    from {
+        transform: scaleX(0);
+    }
+}
+
+@keyframes pop {
+    0% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    60% {
+        transform: scale(1.18);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        box-shadow: 0 0 0 0 rgba(161, 92, 7, 0.45);
+    }
+
+    70%,
+    100% {
+        box-shadow: 0 0 0 7px rgba(161, 92, 7, 0);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes float {
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+@keyframes drift {
+    from {
+        transform: translate(0, 0) scale(1);
+    }
+
+    to {
+        transform: translate(-90px, 120px) scale(1.25);
+    }
+}
+
+/* Page entrance: heading, then figures, then panels, then rows */
+
+.main > .page-head {
+    animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.main > div > .message,
+.main > .message {
+    animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.05s both;
+}
+
+.message .icon {
+    animation: pop 0.5s ease-out 0.2s both;
+}
+
+.summary > div {
+    animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.summary > div:nth-child(1) { animation-delay: 0.08s; }
+.summary > div:nth-child(2) { animation-delay: 0.14s; }
+.summary > div:nth-child(3) { animation-delay: 0.2s; }
+.summary > div:nth-child(4) { animation-delay: 0.26s; }
+.summary > div:nth-child(5) { animation-delay: 0.32s; }
+
+.main .panel {
+    animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 0.28s both;
+}
+
+.split > .panel + .panel,
+.main > .panel + .panel {
+    animation-delay: 0.4s;
+}
+
+tbody tr {
+    animation: fade-in 0.4s ease-out both;
+    animation-delay: 0.7s;
+}
+
+tbody tr:nth-child(1) { animation-delay: 0.36s; }
+tbody tr:nth-child(2) { animation-delay: 0.41s; }
+tbody tr:nth-child(3) { animation-delay: 0.46s; }
+tbody tr:nth-child(4) { animation-delay: 0.51s; }
+tbody tr:nth-child(5) { animation-delay: 0.56s; }
+tbody tr:nth-child(6) { animation-delay: 0.61s; }
+tbody tr:nth-child(7) { animation-delay: 0.66s; }
+
+/* Progress tracks draw themselves, one step after another */
+
+.track-bar i {
+    transform-origin: left center;
+    animation: fill 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.55s both;
+    transition: background-color 0.5s ease;
+}
+
+.track-bar i:nth-child(2) { animation-delay: 0.7s; }
+.track-bar i:nth-child(3) { animation-delay: 0.85s; }
+
+.track-label {
+    animation: fade-in 0.4s ease-out 0.9s both;
+    transition: color 0.4s ease;
+}
+
+/* Report bars grow to their share */
+
+.bar-fill {
+    transform-origin: left center;
+    animation: fill 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s both;
+}
+
+.bar-row:nth-child(2) .bar-fill { animation-delay: 0.55s; }
+.bar-row:nth-child(3) .bar-fill { animation-delay: 0.65s; }
+.bar-row:nth-child(4) .bar-fill { animation-delay: 0.75s; }
+
+/* A claim waiting for someone gets a soft pulse */
+
+.dot.SUBMITTED {
+    animation: pulse 2.2s ease-out infinite;
+}
+
+/* Buttons answer the mouse */
+
+.button {
+    transition: background 0.15s, border-color 0.15s, transform 0.12s, box-shadow 0.18s;
+}
+
+.button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(11, 122, 99, 0.22);
+}
+
+.button.quiet:hover,
+.button.reject:hover {
+    box-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
+}
+
+.button:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: none;
+}
+
+/* Set by app.js after a click, so a slow request is not sent twice */
+.button.is-busy {
+    opacity: 0.85;
+    pointer-events: none;
+}
+
+.button.is-busy::after {
+    content: "";
+    width: 13px;
+    height: 13px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+}
+
+.side-nav a {
+    transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+
+.side-nav a:hover {
+    transform: translateX(3px);
+}
+
+.side-nav a.active {
+    box-shadow: inset 3px 0 0 #5fd3b4;
+}
+
+tbody tr:hover td:first-child {
+    box-shadow: inset 3px 0 0 var(--brand);
+}
+
+.upload-row {
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.upload-row:hover,
+.upload-row:focus-within {
+    border-color: var(--brand);
+    background: var(--brand-soft);
+}
+
+.doc-chip {
+    transition: border-color 0.15s, color 0.15s, transform 0.15s;
+}
+
+.doc-chip:hover {
+    transform: translateY(-1px);
+}
+
+.empty .icon {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* Login and sign up */
+
+.login-story::before {
+    content: "";
+    position: absolute;
+    top: -160px;
+    right: -180px;
+    width: 560px;
+    height: 560px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(11, 122, 99, 0.38), transparent 65%);
+    pointer-events: none;
+    animation: drift 16s ease-in-out infinite alternate;
+}
+
+.login-story > * {
+    position: relative;
+}
+
+.login-brands {
+    animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.login-story h1 {
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+}
+
+.login-story .lead {
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.22s both;
+}
+
+.sample-claim {
+    animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.36s both;
+    transition: transform 0.3s, border-color 0.3s;
+}
+
+.sample-claim:hover {
+    transform: translateY(-3px);
+    border-color: #3a4a6e;
+}
+
+.sample-claim .track.SUBMITTED .track-label {
+    color: #f3c27c;
+}
+
+.sample-claim .track.APPROVED .track-label {
+    color: #8fb9f3;
+}
+
+.sample-claim .track.REIMBURSED .track-label {
+    color: #74d6a5;
+}
+
+.login-form .box {
+    animation: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+
+.error-shell .error-card {
+    animation: rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }

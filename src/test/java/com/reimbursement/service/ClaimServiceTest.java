@@ -256,6 +256,30 @@ class ClaimServiceTest {
         assertFalse(claim.isProofChecked());
     }
 
+    @Test
+    void managersFileDoesNotUseUpTheEmployeesTwoFiles() throws ReimbursementException {
+        Claim claim = travel(arjun, "2000", "T1");
+        claimService.submit(claim, List.of(pdf()));
+        approvalService.reject(claim, rohit, "Wrong date");
+        proofDAO.save(new ProofDocument(claim.getId(), ProofKind.MANAGER_DOCUMENT, "note.pdf", "note.pdf",
+                "application/pdf", 100));
+
+        claimService.resubmit(claim, arjun, List.of(pdf()));
+        assertEquals(3, proofDAO.findByClaim(claim.getId()).size());
+    }
+
+    @Test
+    void managersFileAloneDoesNotNeedTheProofTick() throws ReimbursementException {
+        Claim claim = food(arjun, "300", "F1");
+        claimService.submit(claim);
+        proofDAO.save(new ProofDocument(claim.getId(), ProofKind.MANAGER_DOCUMENT, "note.pdf", "note.pdf",
+                "application/pdf", 100));
+
+        approvalService.approve(claim, rohit, "Fine", false);
+        assertEquals(ClaimStatus.APPROVED, claim.getStatus());
+        assertFalse(claim.isProofChecked());
+    }
+
     // Attaches a test PDF whenever the claim type needs proof
     private void submit(Claim claim) throws ReimbursementException {
         claimService.submit(claim, claim.needsProof() ? List.of(pdf()) : List.of());

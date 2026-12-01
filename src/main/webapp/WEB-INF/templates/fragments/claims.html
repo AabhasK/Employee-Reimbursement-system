@@ -48,6 +48,7 @@
 <!-- Uploaded documents of one claim, each opens in a new tab -->
 <span th:fragment="docList(claim, docs)" class="docs">
     <a th:each="doc : ${docs}" class="doc-chip" th:href="@{/proof(id=${doc.id})}" target="_blank" rel="noopener"
+       th:classappend="${doc.kind.fromReviewer} ? ${doc.kind.name()}"
        th:title="|${doc.originalName}, ${doc.sizeLabel}|">
         <svg class="icon"><use href="#i-file"/></svg><span th:text="${doc.kind.label}">Ticket</span>
     </a>
@@ -56,16 +57,24 @@
     <span th:if="${claim.needsProof() and (docs == null or docs.isEmpty())}" class="doc-missing">No document attached</span>
 </span>
 
-<form th:fragment="decision(claim, path, docs)" method="post" th:action="@{${path}}" class="decision">
+<form th:fragment="decision(claim, path, docs)" method="post" th:action="@{${path}}" class="decision"
+      enctype="multipart/form-data">
     <input type="hidden" name="claimId" th:value="${claim.id}">
     <input type="text" name="note" maxlength="255" placeholder="Note (needed to reject)"
            th:attr="aria-label=|Note for claim ${claim.id}|">
     <label th:if="${path == '/manager' and docs != null and !docs.isEmpty()}" class="tick">
         <input type="checkbox" name="proofChecked">Proof checked
     </label>
+    <label th:replace="~{fragments/claims :: attach('Attach file')}"></label>
     <button type="submit" name="action" value="approve" class="button small">Approve</button>
     <button type="submit" name="action" value="reject" class="button small reject">Reject</button>
 </form>
+
+<!-- Optional file the manager or finance keeps with a decision or a payment -->
+<label th:fragment="attach(text)" class="attach" title="Optional. PDF or photo, up to 5 MB">
+    <input type="file" name="document" accept=".pdf,.jpg,.jpeg,.png,.webp">
+    <svg class="icon"><use href="#i-upload"/></svg><span th:text="${text}">Attach file</span>
+</label>
 
 </body>
 </html>

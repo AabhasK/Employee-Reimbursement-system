@@ -58,8 +58,8 @@ public class AuthFilter implements Filter {
     }
 
     static boolean isPublic(String path) {
-        return path.equals("/login") || path.equals("/signup") || path.startsWith("/css/") || path.startsWith("/images/")
-                || path.equals("/favicon.ico");
+        return path.equals("/login") || path.equals("/signup") || path.startsWith("/css/") || path.startsWith("/js/")
+                || path.startsWith("/images/") || path.equals("/favicon.ico");
     }
 
     static boolean canOpen(Role role, String path) {
