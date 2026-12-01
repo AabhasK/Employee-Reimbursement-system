@@ -190,13 +190,14 @@ The problem is to build a system that enforces these rules in code, shows each u
   \item Give each role its own web pages, protected by a login and a role check.
   \item Separate Company and Thapar data and offer email-code signup for Thapar students.
   \item Accept proof uploads and require reviewers to confirm that they have checked them.
+  \item Let the manager and finance attach their own document to a decision or a payment, so every claim keeps a record of who approved and paid it.
   \item Produce summary reports sorted with \texttt{Comparator} and written to a text file with \texttt{FileWriter}.
   \item Test the rules with JUnit, including the edge values of every limit.
 \end{enumerate}
 
 \section{Scope of the Project}
 
-\textbf{In scope.} Role-based sign-in, Thapar student signup, submitting and resubmitting claims, proof uploads, approvals, recording payments, audit history, and downloadable reports. Company and Thapar use separate accounts, claim lists and reports.
+\textbf{In scope.} Role-based sign-in, Thapar student signup, submitting and resubmitting claims, proof uploads, approvals, recording payments with an optional payment receipt, audit history, and downloadable reports. Company and Thapar use separate accounts, claim lists and reports.
 
 \textbf{Out of scope.} Payment transfers, payroll, password reset and verification against a university enrolment roster. Results were tested locally. A temporary Railway demo is documented in the repository.
 
@@ -494,6 +495,7 @@ Figure~\ref{fig:er} shows the five tables used by the current application.
   \item \texttt{employees.manager\_id} points to another employee, so the table stores the reporting line.
   \item A unique index on \texttt{(university, receipt\_no)} prevents reusing a receipt within an organisation. Claims that do not need a receipt can store NULL.
   \item \texttt{claim\_audit} stores decisions and their actors. \texttt{claim\_proofs} stores file names and metadata. The files themselves live in \texttt{uploads/}.
+  \item The \texttt{kind} column of \texttt{claim\_proofs} tells the claimant's files apart from the documents added by the manager or finance. No extra table was needed for them.
   \item \texttt{signup\_codes} tracks pending verification before an employee record exists. New accounts use salted PBKDF2 password hashes. The SHA-256 hashes in the seed data are for the local demo.
 \end{itemize}
 
@@ -504,7 +506,7 @@ Figure~\ref{fig:er} shows the five tables used by the current application.
   \item[Claim module] Lets an employee submit a claim, see all their claims with a progress bar, and fix and resubmit a rejected claim. Every claim is validated by its own subclass, and duplicate receipts are blocked.
   \item[Approval module] Lets a manager approve or reject the claims of their team, and finance give the second approval and mark claims as paid. It stops self approval, approval by the wrong manager and illegal status moves.
   \item[Audit module] Writes one \texttt{claim\_audit} row for every submission, approval, rejection, resubmission and payment.
-  \item[Proof module] Validates file size and signature, saves the file under a random name, and checks whether the viewer may open it.
+  \item[Proof module] Validates file size and signature, saves the file under a random name, and checks whether the viewer may open it. The manager and finance can attach an optional document when they approve, reject or pay a claim.
   \item[Report module] Shows claims sorted by date, amount or status, with the count and total for each status, and writes a summary text file that the browser downloads.
 \end{description}
 
@@ -526,9 +528,9 @@ Apache Tomcat 10.1 (embedded) & Web server started from \texttt{Main} on port 80
 Thymeleaf 3.1 & HTML templates for the pages\\
 MySQL 8.0 & Stores accounts, claims, proof metadata, audit rows and signup codes\\
 JDBC (MySQL Connector/J 8.4) & Database access through \texttt{PreparedStatement}\\
-JUnit 5 & 132 unit and integration tests\\
+JUnit 5 & 139 unit and integration tests\\
 Maven & Build, dependencies, running tests and starting the server\\
-HTML, CSS and JavaScript & Page layout, styling and dynamic proof fields\\
+HTML, CSS and JavaScript & Page layout, styling, page animations and dynamic proof fields\\
 Resend & Optional delivery of Thapar signup codes\\
 Git and GitHub & Version control\\
 \bottomrule
@@ -550,7 +552,7 @@ src/main/java/com/reimbursement
   util/           AppContext, file storage, report writing and email delivery
 src/main/webapp
   WEB-INF/        Thymeleaf pages, shared fragments and servlet configuration
-  css/, js/       Styles and dynamic proof fields
+  css/, js/       Styles, page animations and dynamic proof fields
 src/test/java/    JUnit unit and integration tests
 sql/              Schema, demo accounts and migration scripts
 \end{lstlisting}
@@ -576,6 +578,7 @@ ClaimService & Submit and resubmit with validation, duplicate receipt check and 
 LoginService, Passwords & Check credentials and hash new passwords with PBKDF2\\
 SignupService, JdbcSignupDAO & Verify email codes and create student accounts in a transaction\\
 ProofService, ProofStore & Check and store uploads and control who can open them\\
+ProofKind (enum) & Document types. Keeps the manager's and finance's documents apart from the claimant's files and decides which file counts as the receipt\\
 ReportService, ReportSort & Filter by organisation and role, sort, count, total and export claims\\
 ClaimDAO, AuditDAO, ProofDAO & Interfaces for claim, audit and proof access\\
 DBConnection & Opens JDBC connections using environment variables or local \texttt{db.properties}\\
@@ -626,8 +629,15 @@ Registration accepts an \texttt{@thapar.edu} address when a mail sender and revi
 
 The form accepts PDF, JPEG, PNG and WEBP proof files up to 5 MB each, with at most two files per claim. \texttt{ProofService} checks the file signature, and \texttt{ProofStore} saves the file in \texttt{uploads/} under a random name. The database retains the file metadata and claim link.
 
+\subsection*{Manager and finance documents}
+Each approve, reject and payment form has an optional \textbf{Attach} button, so a decision or a payment can keep a document with it, for example a bank transfer receipt. \texttt{ApprovalServlet} reads the file with the same size, type and signature checks as a claimant's upload, carries out the action, and then saves the file. The server picks the document type from the user's role and the button pressed with \texttt{ProofKind.forReviewer()}. The browser never sends it, so it cannot be faked. The claimant sees these documents next to their own files, coloured by who added them.
+
+\texttt{ProofKind} also keeps the two kinds of file apart. \texttt{countsAsReceipt()} makes sure a manager's document can never stand in for the claimant's bill, the limit of two files counts only the claimant's own files, and \texttt{parseForEmployee()} stops a claimant from labelling their own upload as a payment receipt.
+
 \subsection*{Claim pages}
 \texttt{EmployeeServlet} uses \texttt{ClaimForm} to turn the text fields into a \texttt{BigDecimal}, a \texttt{LocalDate} and a claim id. \texttt{ClaimService.findOwnClaim()} checks the owner every time a claim is loaded, so changing the claim id in the URL cannot open another person's claim. \texttt{ManagerServlet} and \texttt{FinanceServlet} extend the abstract \texttt{ApprovalServlet}. Finance overrides \texttt{handle()} to add the payment action.
+
+The pages use short CSS animations. Cards and table rows rise in when a page opens, progress bars fill from the left, and a claim waiting for the manager has a pulsing dot. A small script, \texttt{app.js}, counts the status totals up from zero and shows a spinner on a button while its form is sent. The pages work the same without the script, and all motion is turned off when the operating system asks for reduced motion.
 
 \subsection*{Reports}
 \texttt{ReportService} filters claims by organisation and role. The servlet sorts them with the \texttt{Comparator} held by \texttt{ReportSort} and shows totals by status. The download servlet sends the summary written by \texttt{ReportWriter} as an attachment.
@@ -771,6 +781,24 @@ The employee page lists the employee's claims with a progress bar of three steps
 
 \begin{figure}[H]
 \centering
+\includegraphics[width=\linewidth]{images/manager-attach.png}
+\caption{Manager queue with the optional Attach button. A file has been picked for the first claim}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{images/finance-receipt.png}
+\caption{Finance attaches the bank transfer receipt before marking a claim as paid}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{images/employee-documents.png}
+\caption{The employee sees the manager's document and the payment receipt on the paid claim}
+\end{figure}
+
+\begin{figure}[H]
+\centering
 \includegraphics[width=0.42\linewidth]{images/resubmit.png}
 \caption{Earlier demo showing how a claimant fixes a rejected claim}
 \end{figure}
@@ -803,7 +831,7 @@ The employee page lists the employee's claims with a progress bar of three steps
 
 \lstinputlisting[language={},basicstyle=\ttfamily\scriptsize,caption={Summary file written with FileWriter}]{summary-sample.txt}
 
-\textbf{Test results.} All 132 JUnit tests passed with \texttt{mvn test} against the local MySQL database. Signup used a test mailer.
+\textbf{Test results.} All 139 JUnit tests passed with \texttt{mvn test} against the local MySQL database. Signup used a test mailer.
 
 \begin{table}[H]
 \centering
@@ -815,15 +843,16 @@ The employee page lists the employee's claims with a progress bar of three steps
 ClaimTest & 12 & Shared rules: amount, decimals, date window, lengths, lifecycle message\\
 TravelClaimTest, MedicalClaimTest, FoodClaimTest, NewClaimTypesTest & 17 & Grade-specific limits, invoices and the equipment category\\
 ClaimStatusTest & 4 & All 16 status pairs, only 4 moves allowed\\
-ClaimServiceTest & 21 & Submission, resubmission, proof validation and type restrictions\\
+ProofKindTest & 4 & Manager and finance document types, the receipt rule and the type chosen by role\\
+ClaimServiceTest & 23 & Submission, resubmission, proof validation, type restrictions and files added by the manager\\
 ApprovalServiceTest & 24 & Escalation, proof confirmation, role checks and organisation isolation\\
 ReportServiceTest & 13 & Role filtering, sorting, totals and file export\\
 LoginServiceTest & 5 & Credential validation and compatibility with demo hashes\\
 SignupServiceTest & 2 & Thapar email restriction and one-use signup code\\
 AuthFilterTest, ClaimFormTest, MessagesTest, ErrorServletTest & 20 & Role rules, form parsing, error headings, error page text\\
-JdbcClaimDAOTest, JdbcEmployeeDAOTest, JdbcProofDAOTest, DBConnectionTest & 14 & MySQL connectivity and storage for accounts, claims, proofs and audits\\
+JdbcClaimDAOTest, JdbcEmployeeDAOTest, JdbcProofDAOTest, DBConnectionTest & 15 & MySQL connectivity and storage for accounts, claims, proofs and audits\\
 \midrule
-\textbf{Total} & \textbf{132} & \\
+\textbf{Total} & \textbf{139} & \\
 \bottomrule
 \end{tabularx}
 \caption{JUnit test results}
