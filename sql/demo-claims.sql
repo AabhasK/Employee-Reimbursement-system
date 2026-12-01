@@ -1,0 +1,43 @@
+-- Sample claims for the demo, in every status. Dates are relative, so they stay inside the 60 day window
+INSERT INTO claims (id, employee_id, type, amount, expense_date, receipt_no, university, description, status,
+                    reject_reason, resubmit_count, submitted_at, proof_checked) VALUES
+(1, 4, 'TRAVEL', 2400.00, CURDATE() - INTERVAL 16 DAY, 'DEMO-1045', FALSE, 'Cab to Gurgaon office', 'SUBMITTED', NULL, 0, NOW() - INTERVAL 14 DAY, FALSE),
+(2, 5, 'TRAVEL', 4300.00, CURDATE() - INTERVAL 22 DAY, 'DEMO-1046', FALSE, 'Hotel stay, Pune', 'APPROVED', NULL, 0, NOW() - INTERVAL 20 DAY, FALSE),
+(3, 4, 'MEDICAL', 3200.00, CURDATE() - INTERVAL 19 DAY, 'DEMO-1043', FALSE, 'Clinic visit and medicines', 'APPROVED', NULL, 0, NOW() - INTERVAL 18 DAY, FALSE),
+(4, 4, 'TRAVEL', 7200.00, CURDATE() - INTERVAL 10 DAY, 'DEMO-1050', FALSE, 'Flight to Bengaluru', 'SUBMITTED', NULL, 0, NOW() - INTERVAL 9 DAY, FALSE),
+(5, 5, 'FOOD', 1950.00, CURDATE() - INTERVAL 25 DAY, NULL, FALSE, 'Client dinner', 'REIMBURSED', NULL, 0, NOW() - INTERVAL 24 DAY, FALSE),
+(6, 6, 'ACCOMMODATION', 8500.00, CURDATE() - INTERVAL 15 DAY, 'DEMO-1051', FALSE, 'Hotel stay, Mumbai', 'REJECTED', 'Invoice date does not match the trip', 0, NOW() - INTERVAL 13 DAY, FALSE),
+(7, 7, 'LOCAL', 450.00, CURDATE() - INTERVAL 5 DAY, 'DEMO-1052', FALSE, 'Metro and auto to client site', 'SUBMITTED', NULL, 0, NOW() - INTERVAL 4 DAY, FALSE),
+(8, 4, 'EQUIPMENT', 6800.00, CURDATE() - INTERVAL 7 DAY, 'DEMO-1060', FALSE, 'Monitor, Dell P2422H', 'SUBMITTED', NULL, 0, NOW() - INTERVAL 6 DAY, FALSE),
+(9, 8, 'EVENT', 2500.00, CURDATE() - INTERVAL 12 DAY, 'TU-2001', TRUE, 'Registration fee, IEEE student conference', 'SUBMITTED', NULL, 0, NOW() - INTERVAL 11 DAY, FALSE),
+(10, 8, 'TRAVEL', 1800.00, CURDATE() - INTERVAL 21 DAY, 'TU-2002', TRUE, 'Train to Delhi for a hackathon', 'APPROVED', NULL, 0, NOW() - INTERVAL 20 DAY, FALSE),
+(11, 9, 'FOOD', 600.00, CURDATE() - INTERVAL 27 DAY, 'TU-2003', TRUE, 'Meals during inter-college fest', 'REIMBURSED', NULL, 0, NOW() - INTERVAL 26 DAY, FALSE),
+(12, 9, 'EVENT', 5500.00, CURDATE() - INTERVAL 9 DAY, 'TU-2004', TRUE, 'Robotics kit for the final year project', 'SUBMITTED', NULL, 0, NOW() - INTERVAL 8 DAY, FALSE),
+(13, 8, 'ACCOMMODATION', 1200.00, CURDATE() - INTERVAL 17 DAY, 'TU-2005', TRUE, 'Hostel stay, Patiala', 'REJECTED', 'Attach the hostel invoice', 0, NOW() - INTERVAL 16 DAY, FALSE);
+
+-- History of every claim. A manager approval that still needs finance is SUBMITTED to SUBMITTED
+INSERT INTO claim_audit (claim_id, actor_id, from_status, to_status, note, at) VALUES
+(1, 4, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 14 DAY),
+(2, 5, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 20 DAY),
+(2, 2, 'SUBMITTED', 'APPROVED', 'Fine', NOW() - INTERVAL 19 DAY),
+(3, 4, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 18 DAY),
+(3, 2, 'SUBMITTED', 'APPROVED', 'Approved', NOW() - INTERVAL 17 DAY),
+(4, 4, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 9 DAY),
+(4, 2, 'SUBMITTED', 'SUBMITTED', 'Client visit, approved', NOW() - INTERVAL 8 DAY),
+(5, 5, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 24 DAY),
+(5, 2, 'SUBMITTED', 'APPROVED', 'Approved', NOW() - INTERVAL 23 DAY),
+(5, 1, 'APPROVED', 'REIMBURSED', 'Paid', NOW() - INTERVAL 21 DAY),
+(6, 6, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 13 DAY),
+(6, 3, 'SUBMITTED', 'REJECTED', 'Invoice date does not match the trip', NOW() - INTERVAL 12 DAY),
+(7, 7, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 4 DAY),
+(8, 4, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 6 DAY),
+(9, 8, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 11 DAY),
+(10, 8, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 20 DAY),
+(10, 11, 'SUBMITTED', 'APPROVED', 'Approved', NOW() - INTERVAL 19 DAY),
+(11, 9, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 26 DAY),
+(11, 12, 'SUBMITTED', 'APPROVED', 'Approved', NOW() - INTERVAL 25 DAY),
+(11, 10, 'APPROVED', 'REIMBURSED', 'Paid', NOW() - INTERVAL 23 DAY),
+(12, 9, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 8 DAY),
+(12, 12, 'SUBMITTED', 'SUBMITTED', 'Needed for the project, approved', NOW() - INTERVAL 7 DAY),
+(13, 8, NULL, 'SUBMITTED', 'Submitted', NOW() - INTERVAL 16 DAY),
+(13, 11, 'SUBMITTED', 'REJECTED', 'Attach the hostel invoice', NOW() - INTERVAL 15 DAY);

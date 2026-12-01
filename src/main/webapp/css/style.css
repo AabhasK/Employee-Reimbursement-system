@@ -752,7 +752,8 @@ td.claim-col {
     margin: 0;
 }
 
-.decision input {
+.decision input[type=text] {
+    flex: 1 1 100%;
     min-width: 190px;
     padding: 6px 9px;
     font-size: 0.87rem;
